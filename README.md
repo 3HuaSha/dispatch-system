@@ -1,98 +1,53 @@
 # Yard Dispatch System
 
-An operations system for a busy yard running bin service, brick/material delivery, concrete orders, driver dispatch, and daily fleet supervision.
+Dispatch software for a yard that rents out garbage bins and delivers brick, sand and stone around Toronto. Dispatchers plan the day on a board, drivers work from a phone app, and the office can see where every truck is and where time went.
 
-This is not a simple delivery tracker. The system is built around the messy parts of real dispatch work: trucks being re-routed, drivers waiting on site, bins being swapped or picked up later, material tickets needing proof, brick loads needing to fit before the truck leaves, and managers needing to know where time was lost.
+![Dispatch board](docs/screenshots/dispatch-board.png)
 
-## What It Handles
+## Dispatch board
 
-**Bin operations**
+Unassigned orders sit on the left, split into AM and PM. Drag one onto a driver to put it in their day. Each driver row is the day in order: pick up a bin at the yard, deliver, swap, go to the dump, and so on. Done steps go green, and manual stops like a dump run can be dropped in between orders.
 
-- Delivery, pickup, swap, dump, and manual yard steps
-- Outstanding bin tracking, so the team can see which bins are still at customer locations
-- Bin number reporting and photo proof from the driver app
-- Order lifecycle view across delivery, pickup, dump tickets, and linked swap records
+## Fleet map
 
-**Driver dispatch**
+![Fleet map](docs/screenshots/fleet-map.png)
 
-- Drag-and-drop assignment board for drivers and orders
-- Manual steps for yard work, dump sites, loading, unloading, or special stops
-- Driver PWA with route list, navigation, photo upload, ticket upload, and step completion
-- Quick driver status buttons for waiting on customer, waiting for car move, lunch, and traffic
+Trucks come from Samsara GPS. Next to each truck is its driver and next stop, and the list on the left shows what every driver is doing right now. ETAs are worked out with the Google Routes API and saved, so the office can compare later.
 
-**Live operations map**
+## Driver app
 
-- Driver task list next to the map
-- Samsara vehicle position integration
-- Route preview and next-stop visibility
-- ETA calculation using saved route snapshots
-- Recent driver status shown beside the correct driver for quick dispatch awareness
+<p>
+  <img src="docs/screenshots/driver-route.png" width="300" alt="Driver route">
+  <img src="docs/screenshots/driver-step.png" width="300" alt="Driver step">
+</p>
 
-**Driver supervision**
+Drivers open it on their phone and install it like an app. They see today's route with the current stop on top, tap into a stop to navigate there or call the customer, take a photo of the bin, enter the bin number, and mark it done. It switches between Chinese and English.
 
-- Compares ETA, completion time, and expected service time
-- Shows slow segments, late-risk stops, overdue tasks, and recurring slow locations
-- Lets managers add a reason or note to a slow segment
-- Provides a driver timeline combining completed stops and driver status events
+## Driver supervision
 
-**Brick and material delivery**
+![Driver supervision](docs/screenshots/driver-reports.png)
 
-- Pallet-based load planning
-- Truck capacity checks
-- Pickup yard / factory support
-- Delivery sequencing with time windows
-- OR-Tools assisted scheduling for loaded trips, not just shortest-path routing
+Drivers tap a button when they're stuck in traffic, waiting on a customer, or waiting for someone to move a car. That goes on a timeline next to their finished stops. Any stop that ran past its ETA shows up in a ranking, so you can see which sites keep eating time.
 
-**Concrete and material inventory**
+## Also in here
 
-- Concrete order tracking
-- Cement, sand, and HL6 / stone material order tracking
-- Forecasting material demand from upcoming concrete volume
-- Delivered material updates inventory planning
+- **Ticket OCR:** reads ticket number and weight off dump and supplier tickets with Google Vision
+- **Brick loads:** a Python OR-Tools helper packs pallets onto trucks and orders the drops by time window, so trucks leave full
+- **Bin tracking:** which bins are still out at customers, and the full history of each one
+- **Concrete and materials:** concrete orders plus cement, sand and stone stock, with a forecast from upcoming orders
 
-**Ticket OCR**
+## Stack
 
-- Driver uploads dump or material tickets from the phone
-- OCR extracts ticket number and weight when available
-- Supports multiple ticket layouts used by dump sites and material suppliers
+React, TypeScript, TanStack Start / Router / Query, Supabase (Postgres, auth, storage, realtime), Google Maps, Samsara API, Google Vision, Python OR-Tools, deployed on Railway with Docker.
 
-## Screens In The App
-
-- Dispatch board
-- Real-time fleet map
-- Driver mobile PWA
-- Orders and bin lifecycle
-- Brick scheduling assistant
-- Concrete management
-- Driver supervision reports
-- Fleet, users, and audit logs
-
-## Tech
-
-Built with React, TypeScript, TanStack Router/Query/Start, Supabase, Google Maps, Samsara, Google Vision OCR, Railway, and a Python OR-Tools helper for scheduling.
-
-## Setup
-
-Copy `.env.example` and fill in the required keys.
+## Running it
 
 ```bash
-cp .env.example .env
-```
-
-For a stable demo, the app defaults to `2026-06-02`. `VITE_DEMO_DATE` can be used to point the demo at another operating day.
-
-```bash
+cp .env.example .env   # fill in Supabase, Google Maps and Samsara keys
 npm install
 npm run dev
 ```
 
-Build:
+The database schema is in `supabase/migrations`. The app opens on 2026-06-02 by default so there's always a full demo day to look at; set `VITE_DEMO_DATE` to change it.
 
-```bash
-npm run build
-npm start
-```
-
-## Notes
-
-This repository is a cleaned project version. Real customer data, private API keys, spreadsheet imports, and one-off operational SQL scripts should stay out of the repo.
+The screenshots use made-up drivers, trucks and customers.
